@@ -1,0 +1,22 @@
+# ambiente
+.venv/
+__pycache__/
+*.pyc
+
+# ROS 2 (gerado pelo colcon)
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# gerados / temporarios
+*.log
+*.zip
+brain3d.html
+snapshot.jpg
+
+# backups locais
+_backup_*/
+
+# nunca versionar credenciais
+.env
+*token*

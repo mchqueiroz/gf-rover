@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Circuito Giant Fiber — GEAR Rover</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #081726;
+  --navy: #0B2138;
+  --amber: #FF7A2F;
+  --slate: #5A6B7A;
+  --mist: #AEBAC4;
+  --fog: #EDF1F4;
+  --bg: var(--ink);
+  --panel: var(--navy);
+  --text: var(--fog);
+  --text-dim: var(--mist);
+  --line: var(--slate);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: var(--fog);
+    --panel: #ffffff;
+    --text: var(--ink);
+    --text-dim: var(--slate);
+    --line: var(--mist);
+  }
+}
+:root[data-theme="light"] {
+  --bg: var(--fog);
+  --panel: #ffffff;
+  --text: var(--ink);
+  --text-dim: var(--slate);
+  --line: var(--mist);
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+  padding: 24px 16px 40px;
+  max-width: 900px;
+  margin-inline: auto;
+}
+h1 {
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 700;
+  font-size: clamp(22px, 4vw, 32px);
+  letter-spacing: 0.5px;
+  margin: 8px 0 4px;
+  color: var(--text);
+}
+.sub {
+  color: var(--text-dim);
+  font-size: 13px;
+  margin-bottom: 28px;
+  line-height: 1.6;
+  max-width: 640px;
+}
+.sub b { color: var(--amber); font-weight: 700; }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+button.scenario {
+  font-family: 'Space Mono', monospace;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 10px 16px;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: border-color .15s, color .15s;
+}
+button.scenario:hover { border-color: var(--amber); color: var(--amber); }
+button.scenario:active { transform: scale(0.98); }
+button.scenario.positive { border-left: 3px solid var(--amber); border-radius: 0; }
+button.scenario.negative { border-left: 3px solid var(--line); border-radius: 0; }
+
+svg { width: 100%; height: auto; display: block; margin-bottom: 20px; }
+
+.node-box { fill: var(--panel); stroke: var(--line); stroke-width: 1; transition: stroke .25s, fill .25s; }
+.node-box.spiked { stroke: var(--amber); stroke-width: 2.5; fill: color-mix(in srgb, var(--amber) 18%, var(--panel)); }
+.node-label { font-family: 'Space Mono', monospace; font-size: 13px; fill: var(--text); text-anchor: middle; dominant-baseline: central; }
+.node-sub { font-family: 'Space Mono', monospace; font-size: 9px; fill: var(--text-dim); text-anchor: middle; dominant-baseline: central; }
+.edge { stroke: var(--line); stroke-width: 1; fill: none; transition: stroke .25s, stroke-width .25s; }
+.edge.active { stroke: var(--amber); stroke-width: 2; }
+.edge-label { font-family: 'Space Mono', monospace; font-size: 9px; fill: var(--text-dim); text-anchor: middle; }
+
+.readout {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 16px 20px;
+  font-size: 13px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  min-height: 90px;
+  color: var(--text-dim);
+}
+.readout .cmd { color: var(--amber); font-weight: 700; }
+.readout .lat { color: var(--text); }
+
+.legend {
+  display: flex;
+  gap: 20px;
+  font-size: 10px;
+  color: var(--text-dim);
+  margin: 14px 0 24px;
+  flex-wrap: wrap;
+}
+.legend span { display: flex; align-items: center; gap: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.dot.amber { background: var(--amber); }
+.dot.slate { background: var(--slate); }
+
+footer {
+  margin-top: 32px;
+  font-size: 10px;
+  color: var(--text-dim);
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  line-height: 1.7;
+}
+</style>
+</head>
+<body>
+
+<h1>Circuito Giant Fiber</h1>
+<div class="sub">
+  Circuito real de escape visual da <i>Drosophila melanogaster</i> (Ache et al. 2019; Phelan et al. 2008;
+  von Reyn et al. 2014), simulado sobre a topologia sináptica documentada. Nenhuma rede treinada —
+  o comportamento emerge da estrutura do circuito. Pesos <b>LC4→GF</b> (2.283 sinapses, 71 neurônios) e
+  <b>LPLC2→GF</b> (1.471 sinapses, 85 neurônios) vêm de consulta ao vivo ao neuPrint (hemibrain:v1.2.1) —
+  e batem em ordem de grandeza com Ache et al. 2019 (2.442 / 1.366), que reconstruiu o circuito num
+  volume de EM completamente diferente. Replicação independente real.
+</div>
+
+<div class="controls">
+  <button class="scenario positive" data-scenario="colisao_rapida">Colisão rápida (deveria escapar)</button>
+  <button class="scenario positive" data-scenario="aproximacao_moderada">Aproximação moderada (limite)</button>
+  <button class="scenario negative" data-scenario="objeto_distante">Objeto distante (não deveria escapar)</button>
+  <button class="scenario negative" data-scenario="reset">Reiniciar</button>
+</div>
+
+<svg viewBox="0 0 680 260" role="img">
+  <title>Diagrama do circuito Giant Fiber</title>
+  <desc>Seis neurônios/grupos: LC4 e LPLC2 (entrada visual) convergem em GF, que se ramifica em TTMn (salto) e PSI, que ativa DLMn (voo).</desc>
+
+  <path id="e-lc4-gf" class="edge" d="M140,70 L300,130" marker-end="url(#arrow)"/>
+  <path id="e-lplc2-gf" class="edge" d="M140,190 L300,130" marker-end="url(#arrow)"/>
+  <path id="e-gf-ttmn" class="edge" d="M340,130 L500,60" marker-end="url(#arrow)"/>
+  <path id="e-gf-psi" class="edge" d="M340,130 L500,130" marker-end="url(#arrow)"/>
+  <path id="e-psi-dlmn" class="edge" d="M540,130 L620,190" marker-end="url(#arrow)"/>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+    </marker>
+  </defs>
+
+  <g id="n-LC4"><rect class="node-box" x="40" y="45" width="100" height="50" rx="2"/><text class="node-label" x="90" y="63">LC4</text><text class="node-sub" x="90" y="80">velocidade</text></g>
+  <g id="n-LPLC2"><rect class="node-box" x="40" y="165" width="100" height="50" rx="2"/><text class="node-label" x="90" y="183">LPLC2</text><text class="node-sub" x="90" y="200">tamanho</text></g>
+  <g id="n-GF"><rect class="node-box" x="300" y="105" width="100" height="50" rx="2"/><text class="node-label" x="350" y="123">GF</text><text class="node-sub" x="350" y="140">giant fiber</text></g>
+  <g id="n-TTMn"><rect class="node-box" x="500" y="35" width="100" height="50" rx="2"/><text class="node-label" x="550" y="53">TTMn</text><text class="node-sub" x="550" y="70">salto</text></g>
+  <g id="n-PSI"><rect class="node-box" x="500" y="105" width="100" height="50" rx="2"/><text class="node-label" x="550" y="123">PSI</text><text class="node-sub" x="550" y="140">retransmissor</text></g>
+  <g id="n-DLMn"><rect class="node-box" x="560" y="165" width="100" height="50" rx="2"/><text class="node-label" x="610" y="183">DLMn</text><text class="node-sub" x="610" y="200">voo</text></g>
+</svg>
+
+<div class="legend">
+  <span><span class="dot amber"></span>ativo neste frame</span>
+  <span><span class="dot slate"></span>em repouso</span>
+</div>
+
+<div class="readout" id="readout">Escolha um cenário acima para ver o circuito reagir.</div>
+
+<footer>
+  Fonte: Ache et al. 2019, Current Biology 29(6):1073-1081 (LC4/LPLC2→GF, EM real) · Phelan et al. 2008,
+  Current Biology 18(24) (GF→TTMn) · von Reyn et al. 2014, Nature Neuroscience (GF→PSI→DLMn) ·
+  Projeto GEAR UFSCar — connectoma real controlando rover.
+</footer>
+
+<script>
+const NODES = ["LC4","LPLC2","GF","PSI","TTMn","DLMn"];
+const EDGES = [
+  {source:"LC4",target:"GF",weight:2283,type:"chemical",quality:"neuprint_live_query"},
+  {source:"LPLC2",target:"GF",weight:1471,type:"chemical",quality:"neuprint_live_query"},
+  {source:"GF",target:"TTMn",weight:1,type:"mixed",quality:"connectivity_only"},
+  {source:"GF",target:"PSI",weight:1,type:"chemical",quality:"connectivity_only"},
+  {source:"PSI",target:"DLMn",weight:1,type:"chemical",quality:"connectivity_only"},
+];
+const SENSORY_GAIN = 1/1500;
+const RELAY_GAIN = 2.0;
+const THRESHOLD = 0.7;
+const DECAY = 0.5;
+
+const EDGE_ELEMENT_MAP = {
+  "LC4->GF": "e-lc4-gf",
+  "LPLC2->GF": "e-lplc2-gf",
+  "GF->TTMn": "e-gf-ttmn",
+  "GF->PSI": "e-gf-psi",
+  "PSI->DLMn": "e-psi-dlmn",
+};
+
+class GiantFiberSim {
+  constructor() { this.reset(); }
+  reset() {
+    this.potential = {}; this.spiked = {}; this.spikeTick = {};
+    NODES.forEach(n => { this.potential[n]=0; this.spiked[n]=false; this.spikeTick[n]=null; });
+  }
+  step(tick, stimulus) {
+    const prevSpikes = {...this.spiked};
+    const incoming = {}; NODES.forEach(n => incoming[n]=0);
+    for (const e of EDGES) {
+      if (!prevSpikes[e.source]) continue;
+      const gain = e.quality === "neuprint_live_query" ? SENSORY_GAIN : RELAY_GAIN;
+      incoming[e.target] += e.weight * gain;
+    }
+    for (const n of NODES) {
+      this.potential[n] = this.potential[n]*DECAY + incoming[n];
+      if (stimulus[n] !== undefined) this.potential[n] += stimulus[n];
+      this.spiked[n] = this.potential[n] >= THRESHOLD;
+      if (this.spiked[n]) {
+        this.potential[n] = 0;
+        if (this.spikeTick[n] === null) this.spikeTick[n] = tick;
+      }
+    }
+    return {...this.spiked};
+  }
+  motorCommand() {
+    if (this.spiked["TTMn"]) return "evade_sharp";
+    if (this.spiked["DLMn"]) return "retreat_sustained";
+    return "hold";
+  }
+}
+
+function loomingStimulus(wNow, wPrev, dt) {
+  const lplc2 = Math.min(wNow/400.0, 1.0);
+  const rate = Math.max(0, (wNow-wPrev)/dt);
+  const lc4 = Math.min(rate/800.0, 1.0);
+  return {LC4: lc4, LPLC2: lplc2};
+}
+
+function gerarSequencia(w0, w1, n, fps=15) {
+  const passo = (w1-w0)/Math.max(n-1,1);
+  const larguras = []; for (let i=0;i<n;i++) larguras.push(w0+passo*i);
+  return {larguras, dt: 1/fps};
+}
+
+const CENARIOS = {
+  colisao_rapida: () => gerarSequencia(50, 380, 10),
+  aproximacao_moderada: () => gerarSequencia(60, 200, 10),
+  objeto_distante: () => gerarSequencia(20, 40, 10),
+};
+
+const CMD_LABEL = {
+  evade_sharp: "EVADE_SHARP (salto — desvio brusco)",
+  retreat_sustained: "RETREAT_SUSTAINED (voo — afastamento sustentado)",
+  hold: "HOLD (sem reação)",
+};
+
+function clearHighlights() {
+  NODES.forEach(n => document.getElementById("n-"+n).querySelector(".node-box").classList.remove("spiked"));
+  Object.values(EDGE_ELEMENT_MAP).forEach(id => document.getElementById(id).classList.remove("active"));
+}
+
+let running = false;
+
+async function rodarCenario(nome) {
+  if (running) return;
+  if (nome === "reset") { clearHighlights(); document.getElementById("readout").textContent = "Escolha um cenário acima para ver o circuito reagir."; return; }
+  running = true;
+  clearHighlights();
+  const readout = document.getElementById("readout");
+  const sim = new GiantFiberSim();
+  const {larguras, dt} = CENARIOS[nome]();
+  let prevW = larguras[0];
+  let log = [];
+
+  for (let t=0; t<larguras.length; t++) {
+    const w = larguras[t];
+    const stim = loomingStimulus(w, prevW, dt);
+    const spikes = sim.step(t, stim);
+    clearHighlights();
+    NODES.forEach(n => { if (spikes[n]) document.getElementById("n-"+n).querySelector(".node-box").classList.add("spiked"); });
+    for (const e of EDGES) {
+      if (spikes[e.source]) document.getElementById(EDGE_ELEMENT_MAP[e.source+"->"+e.target]).classList.add("active");
+    }
+    const cmd = sim.motorCommand();
+    const ativos = NODES.filter(n => spikes[n]).join(", ") || "-";
+    log.push(`t=${t}  bbox=${w.toFixed(0)}px  ativos=[${ativos}]  comando=${cmd}`);
+    readout.innerHTML = log.slice(-6).join("\n") + (sim.spikeTick["GF"]!==null ? `\n\n<span class="lat">GF disparou no frame ${sim.spikeTick["GF"]} (${(sim.spikeTick["GF"]*dt*1000).toFixed(0)}ms)</span>` : "");
+    prevW = w;
+    await new Promise(r => setTimeout(r, 350));
+  }
+
+  const cmdFinal = sim.motorCommand();
+  const spikeTick = sim.spikeTick["GF"];
+  readout.innerHTML = log.join("\n") + `\n\n<span class="cmd">Resultado: ${CMD_LABEL[cmdFinal] || CMD_LABEL.hold}</span>` +
+    (spikeTick!==null ? `\n<span class="lat">Latência do GF: ${spikeTick} ticks (${(spikeTick*dt*1000).toFixed(0)}ms)</span>` : `\n<span class="lat">GF não disparou neste cenário</span>`);
+  running = false;
+}
+
+document.querySelectorAll("button.scenario").forEach(btn => {
+  btn.addEventListener("click", () => rodarCenario(btn.dataset.scenario));
+});
+</script>
+</body>
+</html>

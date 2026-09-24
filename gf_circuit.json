@@ -1,0 +1,89 @@
+{
+  "source": "Circuito Giant Fiber (GFS) da Drosophila melanogaster. LC4/LPLC2->GF: consulta ao vivo ao neuPrint hemibrain:v1.2.1 (reproduzido pelo usuario com pull_neuprint_weights.py, dado real de EM). GF->TTMn/PSI->DLMn: curado da literatura primaria, ja que o hemibrain cobre so o cerebro e essa parte do circuito fica no cordao nervoso ventral (dataset separado, MANC).",
+  "references": {
+    "LC4_LPLC2_to_GF_primary": "neuPrint hemibrain:v1.2.1, consulta ao vivo via neuprint-python (fetch_adjacencies), executada em 2026",
+    "LC4_LPLC2_to_GF_cross_check": "Ache et al. 2019, Current Biology 29(6):1073-1081 -- reconstrucao do dendrito do GF em volume EM diferente (FAFB, cerebro inteiro); numeros usados aqui apenas como validacao cruzada, nao como peso do grafo",
+    "GF_to_TTMn": "Phelan et al. 2008, Current Biology 18(24):1955-1960; Allen et al. 2006 -- sinapse mista eletrica+quimica, bem documentada, sem contagem de sinapse publicada",
+    "GF_to_PSI_to_DLMn": "Allen et al. 2006; von Reyn et al. 2014, Nature Neuroscience -- conectividade quimica documentada, sem contagem de sinapse publicada",
+    "GF_to_TTMn_PSI_counts": "neuPrint manc:v1.2.1: GF (DNp01) -> TTMn 285 e PSI 156 sinapses; o GF tambem projeta para GFC1-4 e outros, fora deste modelo"
+  },
+  "cross_dataset_validation": {
+    "note": "Dois grupos, dois volumes de EM diferentes (FAFB vs hemibrain), reconstrucao independente -- os numeros convergem em ordem de grandeza, o que reforca a confiabilidade da conexao LC4/LPLC2->GF",
+    "LC4_to_GF": {
+      "paper_FAFB": {
+        "n_neurons": 55,
+        "synapses": 2442
+      },
+      "neuprint_hemibrain": {
+        "n_neurons": 71,
+        "synapses": 2283
+      }
+    },
+    "LPLC2_to_GF": {
+      "paper_FAFB": {
+        "n_neurons": 108,
+        "synapses": 1366
+      },
+      "neuprint_hemibrain": {
+        "n_neurons": 85,
+        "synapses": 1471
+      }
+    }
+  },
+  "nodes": [
+    "LC4",
+    "LPLC2",
+    "GF",
+    "PSI",
+    "TTMn",
+    "DLMn"
+  ],
+  "edges": [
+    {
+      "source": "LC4",
+      "target": "GF",
+      "weight": 2283,
+      "type": "chemical",
+      "n_presyn_neurons": 71,
+      "data_quality": "neuprint_live_query",
+      "dataset": "hemibrain:v1.2.1",
+      "note": "codifica velocidade angular do estimulo"
+    },
+    {
+      "source": "LPLC2",
+      "target": "GF",
+      "weight": 1471,
+      "type": "chemical",
+      "n_presyn_neurons": 85,
+      "data_quality": "neuprint_live_query",
+      "dataset": "hemibrain:v1.2.1",
+      "note": "codifica tamanho angular do estimulo"
+    },
+    {
+      "source": "GF",
+      "target": "TTMn",
+      "weight": 285,
+      "type": "mixed_electrochemical",
+      "data_quality": "manc_count_relay",
+      "note": "sinapse rapida e confiavel; dispara salto (jump); contagem real do MANC (soma dos 2 GFs, DNp01); funciona como rele 1:1",
+      "dataset": "manc:v1.2.1"
+    },
+    {
+      "source": "GF",
+      "target": "PSI",
+      "weight": 156,
+      "type": "chemical",
+      "data_quality": "manc_count_relay",
+      "note": "cruza a linha media; retransmite pro circuito de voo; contagem real do MANC (soma dos 2 GFs, DNp01); funciona como rele 1:1",
+      "dataset": "manc:v1.2.1"
+    },
+    {
+      "source": "PSI",
+      "target": "DLMn",
+      "weight": 1,
+      "type": "chemical",
+      "data_quality": "connectivity_only",
+      "note": "ativa musculo de voo (DLM), decolagem"
+    }
+  ]
+}

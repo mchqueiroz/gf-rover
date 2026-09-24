@@ -1,0 +1,24 @@
+{
+  "source": "neuPrint hemibrain:v1.2.1, consulta ao vivo (rode este script para reproduzir)",
+  "nodes": [],
+  "edges": [
+    {
+      "source": "LC4",
+      "target": "GF",
+      "weight": 2283,
+      "n_presyn_neurons": 71,
+      "type": "chemical",
+      "data_quality": "neuprint_live_query",
+      "dataset": "hemibrain:v1.2.1"
+    },
+    {
+      "source": "LPLC2",
+      "target": "GF",
+      "weight": 1471,
+      "n_presyn_neurons": 85,
+      "type": "chemical",
+      "data_quality": "neuprint_live_query",
+      "dataset": "hemibrain:v1.2.1"
+    }
+  ]
+}

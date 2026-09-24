@@ -1,0 +1,5 @@
+# Simulador (sem dependencias externas -- so biblioteca padrao)
+
+# Opcional -- so necessario para pull_neuprint_weights.py (roda FORA deste
+# projeto, no seu computador/Colab, nao aqui):
+# neuprint-python
