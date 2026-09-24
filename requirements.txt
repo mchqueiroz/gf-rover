@@ -1,5 +1,6 @@
-# Simulador (sem dependencias externas -- so biblioteca padrao)
+# Simulador, controlador e testes: so biblioteca padrao (python3 tests.py).
 
-# Opcional -- so necessario para pull_neuprint_weights.py (roda FORA deste
-# projeto, no seu computador/Colab, nao aqui):
-# neuprint-python
+# Opcionais:
+matplotlib        # graficos do run_benchmark.py e painel 2D (brain_view.py, live_2d.py)
+numpy             # cerebro 3D (brain3d_build.py, ply_mesh.py)
+neuprint-python   # pull_*.py (token em NEUPRINT_APPLICATION_CREDENTIALS)

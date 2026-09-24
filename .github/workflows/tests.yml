@@ -1,0 +1,26 @@
+name: testes
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]   # 3.10 = Python do ROS 2 Humble (Ubuntu 22.04)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Testes de regressao (so biblioteca padrao)
+        run: python3 tests.py
+      - name: Copias do pacote ROS iguais a raiz
+        run: |
+          for f in connectome_sim layered_controller maze brain_view population_sim planner intruders; do
+            cmp "$f.py" "ros2_ws/src/gf_rover_sim/gf_rover_sim/$f.py"
+          done
+          cmp gf_circuit.json ros2_ws/src/gf_rover_sim/config/gf_circuit.json
+          cmp circuit_population.json ros2_ws/src/gf_rover_sim/config/circuit_population.json
