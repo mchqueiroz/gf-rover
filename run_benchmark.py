@@ -37,6 +37,11 @@ CONFIGS = {
     "pop_sem_eferente": (dict(population="real", efference=False), 3.0, "ablacao: sem copia eferente"),
     "pop_sem_sustento": (dict(population="real", sustain=False), 3.0, "ablacao: sem fuga sustentada"),
     "agregado_sem_eferente": (dict(efference=False), 3.0, "ablacao: agregado sem copia eferente"),
+    # com fuga inteligente o sustento nao age (a rota de fuga ignora retreat_sustained);
+    # so com re cega a ablacao do sustento mede alguma coisa
+    "pop_re_cega":      (dict(population="real", smart=False), 3.0, "re cega (sem fuga inteligente)"),
+    "pop_re_cega_sem_sustento": (dict(population="real", smart=False, sustain=False), 3.0,
+                                 "ablacao: re cega e sem fuga sustentada"),
 }
 for m in (2.0, 4.0):
     CONFIGS[f"sem_reflexo_{m:.0f}m"] = (dict(reflex_enabled=False), m, f"so o planejador, intruso {m:.0f} m")
@@ -116,6 +121,14 @@ def pct(xs, q):
     return xs[min(len(xs) - 1, max(0, int(round(q * (len(xs) - 1)))))]
 
 
+def ref_of(c, data):
+    """Referencia pareada: pop_real na MESMA distancia de intruso (2/3/4 m)."""
+    for m in ("2m", "4m"):
+        if c.endswith("_" + m) and f"{REF}_{m}" in data:
+            return f"{REF}_{m}"
+    return REF
+
+
 def bootstrap(data, B=5000, seed=0):
     rng = random.Random(seed)
     common = sorted(set.intersection(*(set(d) for d in data.values())))
@@ -124,12 +137,13 @@ def bootstrap(data, B=5000, seed=0):
     boot = {c: {"col": [], "false": [], "dcol": [], "dfalse": []} for c in data}
     for _ in range(B):
         ss = [common[rng.randrange(n)] for _ in range(n)]
-        ref = metrics(data[REF], ss) if REF in data else None
+        refs = {r: metrics(data[r], ss) for r in {ref_of(c, data) for c in data} if r in data}
         for c, d in data.items():
             m = metrics(d, ss)
             boot[c]["col"].append(m["col"])
             boot[c]["false"].append(m["false"])
-            if ref:
+            ref = refs.get(ref_of(c, data))
+            if ref and c != ref_of(c, data):
                 boot[c]["dcol"].append(m["col"] - ref["col"])
                 boot[c]["dfalse"].append(m["false"] - ref["false"])
     ci = {c: {k: (pct(v, 0.025), pct(v, 0.975)) for k, v in b.items() if v} for c, b in boot.items()}
@@ -141,17 +155,22 @@ def analyze():
     common, point, ci = bootstrap(data)
     order = [c for c in CONFIGS if c in data]
     L = [f"# Benchmark fase 2 -- {len(common)} labirintos 12x12, fisica realista\n",
-         f"IC 95% por bootstrap sobre labirintos (5000 reamostragens). Diferencas pareadas vs `{REF}`.",
-         "Falsos = disparos do GF por episodio SEM intrusos.\n",
-         "| config | descricao | colisao | IC 95% | Δ vs ref [IC] | falsos/ep | IC 95% | chegou |",
-         "|---|---|---|---|---|---|---|---|"]
+         f"IC 95% por bootstrap sobre labirintos (5000 reamostragens). Diferencas (Δ) pareadas vs `{REF}`",
+         "na MESMA distancia de intruso (as linhas de 2 m e 4 m comparam com `pop_real_2m`/`pop_real_4m`).",
+         "Falsos = disparos do GF por episodio SEM intrusos. Em `sem_reflexo*` o GF roda mas nao atua",
+         "(sanidade). Chegou = fracao dos episodios com intrusos em que o rover chegou ao objetivo.\n",
+         "| config | descricao | colisao | IC 95% | Δ colisao [IC] | falsos/ep | IC 95% | Δ falsos [IC] | chegou |",
+         "|---|---|---|---|---|---|---|---|---|"]
     for c in order:
         p, k = point[c], ci[c]
-        dc = (f"{p['col'] - point[REF]['col']:+.1%} [{k['dcol'][0]:+.1%}, {k['dcol'][1]:+.1%}]"
-              if c != REF and REF in point else "—")
+        r = ref_of(c, point)
+        dc = (f"{p['col'] - point[r]['col']:+.1%} [{k['dcol'][0]:+.1%}, {k['dcol'][1]:+.1%}]"
+              if c != r and r in point else "—")
+        df = (f"{p['false'] - point[r]['false']:+.2f} [{k['dfalse'][0]:+.2f}, {k['dfalse'][1]:+.2f}]"
+              if c != r and r in point else "—")
         L.append(f"| `{c}` | {CONFIGS[c][2]} | {p['col']:.1%} ({p['C']:.0f}/{p['I']:.0f}) | "
                  f"{k['col'][0]:.1%}–{k['col'][1]:.1%} | {dc} | {p['false']:.3f} ({p['F']:.0f}) | "
-                 f"{k['false'][0]:.3f}–{k['false'][1]:.3f} | {p['reach']:.0%} |")
+                 f"{k['false'][0]:.3f}–{k['false'][1]:.3f} | {df} | {p['reach']:.0%} |")
     txt = "\n".join(L) + "\n"
     open(os.path.join(OUT, "bench_table.md"), "w").write(txt)
     print(txt)

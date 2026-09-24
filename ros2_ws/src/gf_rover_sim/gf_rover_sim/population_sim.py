@@ -29,7 +29,7 @@ except ImportError:  # dentro do pacote ROS 2
 
 FOV_DEG = 30.0          # meio campo visual coberto pela populacao
 RF_SIGMA_DEG = 8.0      # largura do campo receptivo de cada neuronio
-POP_GAIN = 1.1e-4       # calibrado com os pesos REAIS (population_calibrate.py): 0 falsos, 16% colisoes
+POP_GAIN = 1.1e-4       # calibrado com os pesos REAIS em 8 labirintos (script perdido); ver results/bench_table.md
 TOTALS = {"LC4": (71, 2283), "LPLC2": (85, 1471)}
 
 
