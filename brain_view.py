@@ -95,7 +95,7 @@ class BrainView:
             self.vtxt[n] = ax.text(x + (-1 if left else 1) * (R + 0.2), y, "", color=MIST, fontsize=8,
                                    ha="right" if left else "left", va="center", family="monospace")
         ax.text(POS["TTMn"][0], POS["TTMn"][1] - 1.25, "→ ré imediata", color=MIST, ha="center", fontsize=7.5)
-        ax.text(POS["DLMn"][0] - 1.1, POS["DLMn"][1], "fuga pela →\nrota lateral", color=MIST, ha="right",
+        ax.text(POS["DLMn"][0] - 1.1, POS["DLMn"][1], "voo →\nré sustentada", color=MIST, ha="right",
                 va="center", fontsize=7.5)
 
         # --- raster ---
@@ -153,7 +153,7 @@ class BrainView:
                               f"velocidade própria  {st['v_self']:+5.2f} m/s\n"
                               f"expansão residual   {st['rel']:+5.2f} /s\n"
                               f"disparos do GF      {st['stats']['gf_triggers']:5d}\n"
-                              f"fugas inteligentes  {st['stats']['smart_flees']:5d}")
+                              f"fugas              {st['stats']['flees']:5d}")
 
         t0 = st["t"]
         xs, ys, modes = [], [], []

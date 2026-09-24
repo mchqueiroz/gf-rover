@@ -2,22 +2,20 @@
 
 Roda o mesmo circuito Giant Fiber (`connectome_sim.py`) dentro de uma
 simulação física completa no Gazebo, antes de testar no rover de verdade.
-**Não foi testado neste ambiente** (sandbox sem ROS 2/Gazebo instalados) —
-sintaxe Python e XML/SDF foram validadas, mas o build/execução real precisa
-rodar na sua máquina.
+Desenvolvido e rodado num distrobox Ubuntu 22.04 (ROS 2 Humble + Gazebo Classic 11).
 
 ## Pré-requisitos
 - Ubuntu 22.04 + **ROS 2 Humble** + **Gazebo Classic 11** (é a combinação
   mais estável/documentada; se você usa ROS 2 Jazzy + Gazebo Sim/Ignition,
   os conceitos são os mesmos mas os pacotes mudam de `gazebo_ros` para
-  `ros_gz` — me avisa que eu adapto).
+  `ros_gz`, que este pacote ainda não suporta).
 - `sudo apt install ros-humble-gazebo-ros-pkgs ros-humble-robot-state-publisher ros-humble-xacro`
 
 ## Build
 ```bash
 cd ros2_ws
 colcon build --packages-select gf_rover_sim
-source install/setup.bash
+source install/setup.zsh   # ou setup.bash fora do zsh
 ```
 
 ## Rodar
@@ -38,8 +36,10 @@ ros2 launch gf_rover_sim maze.launch.py seed:=7 reflex:=true charge:=3.0 speed:=
 ```
 Troque `seed` para outro labirinto e `reflex:=false` para comparar.
 
-Opções v4: `explore:=true` (rover começa sem conhecer o mapa e o descobre com
-o laser 360°) e `smart:=false` (ré cega em vez de fuga inteligente).
+Opções: `explore:=true` (rover começa sem conhecer o mapa e o descobre com
+o laser 360°) e `smart:=true` (fuga planejada da v6: ré pela rota até a ramificação
+lateral). O padrão é a ré sustentada pelo próprio circuito, que colidiu bem menos
+no benchmark (ver o README da raiz).
 Mapa descoberto: `ros2 topic echo /rover/known_map`.
 
 **Cérebro ao vivo**: o launch abre a janela `brain_monitor` (desligue com

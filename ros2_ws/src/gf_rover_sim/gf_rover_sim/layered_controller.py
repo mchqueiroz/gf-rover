@@ -5,9 +5,14 @@ Controlador em camadas v4 (subsuncao, Brooks 1986) -- mesmo codigo no 2D e no RO
          desconhecido conta como aberto) + pure pursuit (curvas em movimento).
   REFLEXO circuito Giant Fiber real com copia eferente. Ao disparar:
          1. salto: re imediata (padrao motor fixo, nao interrompivel)
-         2. FUGA: as passagens a frente viram zona de perigo; o rover sai de
-            re pela rota ate a ramificacao lateral mais proxima -- fora da
-            linha de ataque -- em vez de dar re cega ate encurralar
+         2. FUGA (padrao, v7): re em linha reta pelo padrao motor do circuito,
+            prolongada enquanto o GF re-dispara (ameaca persistente). As passagens
+            a frente viram zona de perigo.
+            smart_escape=True (v6, "fuga planejada"): re pela rota ate a ramificacao
+            lateral mais proxima. PERDEU no benchmark (17,5% x 4,7% de colisoes): girar
+            para entrar na lateral custa tempo com o intruso a <1 m (diagnose_flee.py).
+            Tambem testado e descartado: re reta e desvio lateral SO quando encurralado
+            (parede atras) -- piorou de 4% para 31% (3 m). Girar sob ataque sempre perde.
          3. ESPERA: deixa a ameaca passar e replaneja evitando o corredor
 
 Copia eferente: preve a expansao causada pelo proprio movimento (v/d) e a
@@ -111,7 +116,7 @@ class PurePursuit:
 
 class LayeredController:
     def __init__(self, known, start, goal, circuit_data, reflex_enabled=True, dt=1 / 15,
-                 sustain_flight=True, smart_escape=True, population=None, efference=True):
+                 sustain_flight=True, smart_escape=False, population=None, efference=True):
         """population: dados de population_sim.load_population() -> circuito neuronio a neuronio.
         efference=False desliga a copia eferente (ablacao)."""
         self.known, self.goal = known, goal
@@ -282,7 +287,7 @@ class LayeredController:
                 if self.flee.done(x, y):
                     self.mode, self.mode_t = "wait", self.t
             else:
-                v, w = (JUMP_V if gf_cmd != "hold" else 0.0), 0.0   # re cega (sem rota)
+                v, w = (JUMP_V if gf_cmd != "hold" else 0.0), 0.0   # re sustentada (sem rota)
                 if gf_cmd == "hold":
                     self.mode, self.mode_t = "wait", self.t
             if self.mode == "flee" and self.t - self.mode_t > FLEE_MAX_S and not self.gf.busy:

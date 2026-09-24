@@ -135,7 +135,7 @@ def _straight_truth(m, a, b):
 
 
 def run_episode(seed, reflex_enabled=True, size=12, intruders=True, record=False, sustain=True,
-                smart=True, explore=False, population=None, efference=True):
+                smart=False, explore=False, population=None, efference=True):
     """population: None (circuito agregado), 'real' ou 'synthetic' (neuronio a neuronio).
     efference=False: ablacao da copia eferente."""
     sc = build_scenario(size, size, 1.0, seed, n_obstacles=0)

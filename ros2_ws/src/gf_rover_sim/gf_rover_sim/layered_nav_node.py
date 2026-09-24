@@ -30,7 +30,7 @@ class LayeredNavNode(Node):
     def __init__(self):
         super().__init__("layered_nav_node")
         for name, default in (("scenario_path", ""), ("spawn_x", 0.5), ("spawn_y", 0.5), ("spawn_yaw", 0.0),
-                              ("reflex_enabled", True), ("smart_escape", True), ("explore", False), ("population", False)):
+                              ("reflex_enabled", True), ("smart_escape", False), ("explore", False), ("population", False)):
             self.declare_parameter(name, default)
         g = lambda n: self.get_parameter(n).value
         sc = json.load(open(g("scenario_path")))

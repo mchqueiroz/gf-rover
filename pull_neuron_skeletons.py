@@ -1,25 +1,26 @@
 """
-RODE NO SEU COMPUTADOR (fora do container ROS, onde voce ja rodou o
-pull_neuprint_weights.py). Baixa do neuPrint (hemibrain v1.2.1):
+Roda no host (fora do container ROS). Baixa do neuPrint (hemibrain v1.2.1):
   - esqueletos 3D REAIS de todos os neuronios GF, LC4 e LPLC2
   - malhas das regioes do cerebro onde eles vivem (lobula, PVLP...) e o
     contorno do hemibrain
 Tudo nas mesmas coordenadas (voxels de 8 nm), entao encaixa sem conversao.
 
   pip install neuprint-python numpy pandas
-  python3 pull_neuron_skeletons.py        (troque TOKEN abaixo)
+  export NEUPRINT_APPLICATION_CREDENTIALS=<seu token em neuprint.janelia.org>
+  python3 pull_neuron_skeletons.py
 
 Gera neurons_3d.json (~5-10 MB). Depois:
   python3 brain3d_build.py --neurons neurons_3d.json
 """
 import json
+import os
 import re
 import sys
 
 import numpy as np
 from neuprint import Client, NeuronCriteria as NC, fetch_neurons
 
-TOKEN = "COLOQUE_SEU_TOKEN_AQUI"
+TOKEN = os.environ.get("NEUPRINT_APPLICATION_CREDENTIALS", "")   # nunca escrever o token aqui
 DATASET = "hemibrain:v1.2.1"
 TYPES = {"GF": ["Giant Fiber", "GF"], "LC4": ["LC4"], "LPLC2": ["LPLC2"]}
 ROIS = ["LO(R)", "LOP(R)", "ME(R)", "PVLP(R)", "AVLP(R)", "PLP(R)", "GNG", "SPS(R)", "IPS(R)"]
@@ -123,6 +124,6 @@ def main():
 
 
 if __name__ == "__main__":
-    if "COLOQUE" in TOKEN:
-        sys.exit("Edite TOKEN no topo do arquivo antes de rodar.")
+    if not TOKEN:
+        sys.exit("Defina o token do neuPrint: export NEUPRINT_APPLICATION_CREDENTIALS=...")
     main()

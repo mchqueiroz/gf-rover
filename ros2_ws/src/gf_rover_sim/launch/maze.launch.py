@@ -1,5 +1,5 @@
 """
-ros2 launch gf_rover_sim maze.launch.py seed:=7 size:=8 reflex:=true charge:=3.0 speed:=0.8 explore:=false smart:=true
+ros2 launch gf_rover_sim maze.launch.py seed:=7 size:=8 reflex:=true charge:=3.0 speed:=0.8 explore:=false smart:=false
 Gera o labirinto do seed, escreve o mundo em /tmp e sobe Gazebo + rover + navegacao + intrusos.
 """
 import math
@@ -77,7 +77,7 @@ def generate_launch_description():
         DeclareLaunchArgument("charge", default_value="3.0"),
         DeclareLaunchArgument("speed", default_value="0.8"),
         DeclareLaunchArgument("explore", default_value="false"),
-        DeclareLaunchArgument("smart", default_value="true"),
+        DeclareLaunchArgument("smart", default_value="false"),
         DeclareLaunchArgument("brain", default_value="true"),
         DeclareLaunchArgument("bridge", default_value="false"),
         DeclareLaunchArgument("population", default_value="false"),

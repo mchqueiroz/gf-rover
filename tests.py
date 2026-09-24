@@ -96,8 +96,8 @@ def test_mapeamento_descobre_paredes_certas():
         assert (st == 1) == m.connected(a, b), f"passagem {a}-{b} mapeada errado"
 
 
-def test_fuga_comeca_para_tras():
-    """Com ameaca a frente, o primeiro movimento da fuga e de re, nunca girar parado."""
+def test_fuga_planejada_comeca_para_tras():
+    """Fuga planejada (smart_escape=True): o primeiro movimento e de re, nunca girar parado."""
     import json
     from maze import build_scenario
     from planner import KnownMaze
@@ -105,12 +105,45 @@ def test_fuga_comeca_para_tras():
     sc = build_scenario(seed=7)
     m = sc["maze"]
     ctrl = LayeredController(KnownMaze(m.w, m.h, m.cell, truth=m), sc["start"], sc["goal"],
-                             json.load(open("gf_circuit.json")))
+                             json.load(open("gf_circuit.json")), smart_escape=True)
     x, y = m.center(sc["path"][2])
     ctrl._start_flee(x, y, 0.0)
     if ctrl.flee:
         (fx, fy) = ctrl.flee.pts[1]
         assert fx <= x + 1e-6, "fuga nao comecou para tras"
+
+
+def test_fuga_padrao_e_re_reta_sem_girar():
+    """Padrao v7: enquanto o GF comanda a fuga, o rover so da re em linha reta (w = 0)."""
+    from maze import build_scenario
+    from planner import KnownMaze
+    from layered_controller import LayeredController
+    sc = build_scenario(seed=7)
+    m = sc["maze"]
+    ctrl = LayeredController(KnownMaze(m.w, m.h, m.cell, truth=m), sc["start"], sc["goal"], DATA)
+    x, y = m.center(sc["path"][2])
+    ctrl._start_flee(x, y, 0.0)
+    assert ctrl.flee is None, "padrao nao deveria planejar rota de fuga"
+    ctrl.gf._program = ["evade_sharp"] * 3 + ["retreat_sustained"] * 10
+    for _ in range(12):
+        v, w, _ = ctrl.update(x, y, 0.0, front_dist=5.0, back_dist=5.0)
+        assert v < 0 and w == 0, f"fuga deveria ser re reta: v={v}, w={w}"
+
+
+def test_voo_sustentado_dura_enquanto_a_ameaca_persiste():
+    """Com a ameaca presente, o voo sustentado mantem a re por mais tempo que o padrao fixo."""
+    def primeira_fuga(sustain):
+        s = GiantFiberSimulator(data=DATA, sustain_flight=sustain)
+        n, comecou = 0, False
+        for t in range(120):
+            s.step(t, {"LC4": 1.0, "LPLC2": 1.0})
+            if s.busy:
+                comecou, n = True, n + 1
+            elif comecou:
+                break
+        return n
+    com, sem = primeira_fuga(True), primeira_fuga(False)
+    assert com > sem, f"sustento nao prolongou a fuga ({com} x {sem} ticks)"
 
 
 def test_populacao_real_tem_contagens_do_hemibrain():

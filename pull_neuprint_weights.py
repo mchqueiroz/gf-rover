@@ -1,12 +1,10 @@
 """
-RODE ISSO NO SEU COMPUTADOR OU NO GOOGLE COLAB -- neuprint.janelia.org nao
-e acessivel de dentro do ambiente do Claude (bloqueio de rede do sandbox).
+Baixa do neuPrint os pesos sinapticos agregados do circuito Giant Fiber (gera
+gf_circuit_neuprint.json). Roda no host, com o venv do projeto:
 
-1. pip install neuprint-python
-2. Troque TOKEN abaixo pelo seu token (o mesmo que voce ja gerou)
-3. Rode: python pull_neuprint_weights.py
-4. Me mande o arquivo gf_circuit_neuprint.json gerado -- eu incorporo no
-   projeto e recalibro o simulador com pesos reais de EM.
+  pip install neuprint-python
+  export NEUPRINT_APPLICATION_CREDENTIALS=<seu token em neuprint.janelia.org>
+  python3 pull_neuprint_weights.py
 
 O que este script busca:
 - hemibrain:v1.2.1 -> sinapses LC4->GF e LPLC2->GF (deve bater ~perto dos
@@ -20,11 +18,16 @@ O que este script busca:
 """
 
 import json
+import os
+import sys
+
 from neuprint import Client, fetch_neurons, fetch_adjacencies, NeuronCriteria as NC
 
-TOKEN = "COLOQUE_SEU_TOKEN_AQUI"
+TOKEN = os.environ.get("NEUPRINT_APPLICATION_CREDENTIALS", "")   # nunca escrever o token aqui
 DATASET = "hemibrain:v1.2.1"
 
+if not TOKEN:
+    sys.exit("Defina o token do neuPrint: export NEUPRINT_APPLICATION_CREDENTIALS=...")
 client = Client("https://neuprint.janelia.org", dataset=DATASET, token=TOKEN)
 
 resultado = {

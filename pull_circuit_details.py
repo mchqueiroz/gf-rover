@@ -1,5 +1,5 @@
 """
-RODE NO FEDORA, com o venv moska ativo (igual ao pull_neuron_skeletons.py).
+Roda no host, com o venv do projeto e o token do neuPrint na variavel de ambiente.
 
 Baixa do neuPrint os dados para simular o circuito NEURONIO A NEURONIO:
   1. hemibrain: peso sinaptico de CADA LC4 e CADA LPLC2 ate o GF
@@ -7,16 +7,18 @@ Baixa do neuPrint os dados para simular o circuito NEURONIO A NEURONIO:
      ou seja, onde fica o dendrito -> define o campo receptivo (retinotopia)
   3. MANC (cordao nervoso): sinapses do GF (DNp01) para TTMn e PSI
 
-  python pull_circuit_details.py      (troque TOKEN abaixo)
-Gera circuit_population.json. Copie para a pasta do projeto (gf_rover/ e brain3d_kit/).
+  export NEUPRINT_APPLICATION_CREDENTIALS=<seu token em neuprint.janelia.org>
+  python3 pull_circuit_details.py
+Gera circuit_population.json (depois: ./sync_ros_pkg.sh).
 """
 import json
+import os
 import sys
 
 from neuprint import Client, NeuronCriteria as NC, SynapseCriteria as SC, set_default_client
 from neuprint import fetch_adjacencies, fetch_neurons, fetch_synapses
 
-TOKEN = "COLOQUE_SEU_TOKEN_AQUI"
+TOKEN = os.environ.get("NEUPRINT_APPLICATION_CREDENTIALS", "")   # nunca escrever o token aqui
 SERVER = "https://neuprint.janelia.org"
 
 
@@ -74,6 +76,6 @@ def main():
 
 
 if __name__ == "__main__":
-    if "COLOQUE" in TOKEN:
-        sys.exit("Edite TOKEN no topo do arquivo antes de rodar.")
+    if not TOKEN:
+        sys.exit("Defina o token do neuPrint: export NEUPRINT_APPLICATION_CREDENTIALS=...")
     main()

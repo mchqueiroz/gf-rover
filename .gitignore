@@ -20,3 +20,6 @@ _backup_*/
 # nunca versionar credenciais
 .env
 *token*
+
+# notas locais do projeto (instrucoes do assistente, ambiente pessoal)
+CLAUDE.md
