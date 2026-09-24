@@ -164,4 +164,4 @@ Drosophila giant fiber escape pathway*; Brooks (1986), *A robust layered control
 a mobile robot*.
 
 ---
-Michael Queiroz — Ciência da Computação, UFSCar Sorocaba · fundador da GEAR
+Michael Queiroz — Ciência da Computação, UFSCar Sorocaba
