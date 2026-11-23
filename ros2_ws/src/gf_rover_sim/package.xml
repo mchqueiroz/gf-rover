@@ -8,7 +8,7 @@
     controlando um rover simulado no Gazebo -- mesma logica que roda no
     rover fisico do GEAR, testada em simulacao antes do hardware.
   </description>
-  <maintainer email="michaelqcardoso@gmail.com">Michael Queiroz Cardoso</maintainer>
+  <maintainer email="78761691+mchqueiroz@users.noreply.github.com">Michael Queiroz Cardoso</maintainer>
   <license>MIT</license>
 
   <exec_depend>rclpy</exec_depend>

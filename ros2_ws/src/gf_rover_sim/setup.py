@@ -19,7 +19,7 @@ setup(
     install_requires=["setuptools"],
     zip_safe=True,
     maintainer="Michael Queiroz Cardoso",
-    maintainer_email="michaelqcardoso@gmail.com",
+    maintainer_email="78761691+mchqueiroz@users.noreply.github.com",
     description=(
         "Circuito Giant Fiber (escape visual da Drosophila) controlando um "
         "rover simulado no Gazebo."
