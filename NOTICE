@@ -1,0 +1,3 @@
+A licenca MIT cobre o CODIGO. Os dados de conectoma (circuit_population.json,
+gf_circuit*.json, neurons_3d.json) e as malhas em assets/ sao derivados de
+terceiros e seguem as licencas das fontes -- ver "Dados e creditos" no README.
